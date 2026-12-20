@@ -54,7 +54,7 @@ Libraries from [crates.io](https://crates.io), the public registry of Rust libra
 | [cargo_metadata](https://crates.io/crates/cargo_metadata) | 0.23.1 | MIT | https://github.com/oli-obk/cargo_metadata |
 | [cfb](https://crates.io/crates/cfb) | 0.14.0 | MIT | https://github.com/mdsteele/rust-cfb |
 | [cfg-if](https://crates.io/crates/cfg-if) | 1.0.5 | MIT OR Apache-2.0 | https://github.com/rust-lang/cfg-if |
-| [chess-pdf-pgn](https://crates.io/crates/chess-pdf-pgn) | 0.4.0 | MIT | https://github.com/tuliovianna-lab/chess-pdf-pgn |
+| [chess-pdf-pgn](https://crates.io/crates/chess-pdf-pgn) | 0.4.1 | MIT | https://github.com/tuliovianna-lab/chess-pdf-pgn |
 | [color](https://crates.io/crates/color) | 0.3.3 | Apache-2.0 OR MIT | https://github.com/linebender/color |
 | [const-oid](https://crates.io/crates/const-oid) | 0.10.3 | Apache-2.0 OR MIT | https://github.com/RustCrypto/formats |
 | [cookie](https://crates.io/crates/cookie) | 0.18.4 | MIT OR Apache-2.0 | https://github.com/SergioBenitez/cookie-rs |
@@ -933,7 +933,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## chess-pdf-pgn 0.4.0 (`LICENSE`)
+## chess-pdf-pgn 0.4.1 (`LICENSE`)
 
 ```text
 MIT License
@@ -959,7 +959,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## chess-pdf-pgn 0.4.0 (`THIRD_PARTY_NOTICES.md`)
+## chess-pdf-pgn 0.4.1 (`THIRD_PARTY_NOTICES.md`)
 
 ```text
 # Third-party notices
@@ -979,7 +979,7 @@ Corporation, which are [made to be handed out](https://learn.microsoft.com/en-us
 programs, and `DirectML.dll` 1.15.4, copyright (c) Microsoft Corporation, under the
 [licence of DirectML](https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License), which allows it to go with a program.
 
-This file is written by `tools/third_party_notices.py`. Do not edit it by hand.
+This file is written by `cargo run -p licences`. Do not edit it by hand.
 
 Libraries from [crates.io](https://crates.io), the public registry of Rust libraries:
 

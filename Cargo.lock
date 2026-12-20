@@ -385,9 +385,9 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "chess-pdf-pgn"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "db292446fb2b2d34a6073fc2f9c6acbaca873b41306abf1345e0c23042bcf044"
+checksum = "2c7415ac46e0fbb3f17f8204b459e544d78b430f55326e952f6bf07e64461eb9"
 dependencies = [
  "gigachess",
  "hayro",
@@ -402,7 +402,7 @@ dependencies = [
 
 [[package]]
 name = "chess-pdf-pgn-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chess-pdf-pgn",
  "serde",
