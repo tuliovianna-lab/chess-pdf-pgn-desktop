@@ -22,6 +22,7 @@ fn main() {
             commands::can_write,
             commands::open_file,
             commands::open_link,
+            commands::open_licences,
             commands::versions,
         ])
         .run(tauri::generate_context!())

@@ -122,6 +122,14 @@ pub fn open_link(url: &str) {
     }
 }
 
+/// The licences of what is inside, which came with the app.
+#[tauri::command]
+pub async fn open_licences(app: AppHandle) {
+    if let Ok(resources) = app.path().resource_dir() {
+        let _ = explorer::open(&resources.join("THIRD_PARTY_NOTICES.txt"));
+    }
+}
+
 #[derive(Serialize)]
 pub struct Versions {
     app: String,

@@ -212,6 +212,7 @@ let model: AppModel = {
   },
   openFolder: (id) => show(pgnOf(id) ?? existing(id), true),
   openLink: rust.openLink,
+  openLicences: rust.openLicences,
   async chooseFolder() {
     const folder = await open({ directory: true });
     if (folder) model.change({ folder });

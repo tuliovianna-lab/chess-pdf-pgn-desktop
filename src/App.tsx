@@ -33,11 +33,22 @@ export default function App({ dropping = false }: { dropping?: boolean }) {
 function Window({ dropping }: { dropping: boolean }) {
   const { books } = useModel();
   const [inSettings, setInSettings] = useState(false);
+  const [returned, setReturned] = useState(false);
+  useShortcuts();
+  // what is dropped goes to the list, so show it
+  if (dropping && inSettings) setInSettings(false);
   if (inSettings) return <Settings onBack={() => setInSettings(false)} />;
   const empty = books.length === 0;
   return (
     <div className="relative flex h-screen flex-col">
-      <Toolbar empty={empty} onSettings={() => setInSettings(true)} />
+      <Toolbar
+        empty={empty}
+        focusSettings={returned}
+        onSettings={() => {
+          setInSettings(true);
+          setReturned(true);
+        }}
+      />
       <Notices />
       {empty ? <EmptyState /> : <BookList />}
       {!empty && <Footer />}
@@ -46,21 +57,41 @@ function Window({ dropping }: { dropping: boolean }) {
   );
 }
 
-function Toolbar({ empty, onSettings }: { empty: boolean; onSettings: () => void }) {
+/** Ctrl+O chooses PDFs and Ctrl+Shift+O a folder, unless a question is open. */
+function useShortcuts() {
+  const { addFiles, addFolder } = useModel();
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      if (!event.ctrlKey || event.altKey || event.repeat || event.key.toLowerCase() !== "o") return;
+      event.preventDefault();
+      if (document.querySelector('[role="dialog"]')) return;
+      if (event.shiftKey) addFolder();
+      else addFiles();
+    };
+    addEventListener("keydown", press);
+    return () => removeEventListener("keydown", press);
+  }, [addFiles, addFolder]);
+}
+
+type ToolbarProps = { empty: boolean; focusSettings: boolean; onSettings: () => void };
+
+function Toolbar({ empty, focusSettings, onSettings }: ToolbarProps) {
   const t = useText();
   const { addFiles, addFolder } = useModel();
-  const add = (icon: ReactNode, text: string, action: () => void) => (
-    <Button variant="ghost" onClick={action}>
-      {icon}
-      {text}
-    </Button>
+  const add = (icon: ReactNode, text: string, keys: string, action: () => void) => (
+    <Tip text={keys}>
+      <Button variant="ghost" onClick={action}>
+        {icon}
+        {text}
+      </Button>
+    </Tip>
   );
   return (
     <header className="flex h-12 shrink-0 items-center gap-1 px-3">
-      {!empty && add(<FilePlus2 />, t("add.files"), addFiles)}
-      {!empty && add(<FolderPlus />, t("add.folder"), addFolder)}
+      {!empty && add(<FilePlus2 />, t("add.files"), "Ctrl+O", addFiles)}
+      {!empty && add(<FolderPlus />, t("add.folder"), "Ctrl+Shift+O", addFolder)}
       <Tip text={t("settings.open")}>
-        <Button variant="ghost" size="icon" className="ml-auto" aria-label={t("settings.open")} onClick={onSettings}>
+        <Button autoFocus={focusSettings} variant="ghost" size="icon" className="ml-auto" aria-label={t("settings.open")} onClick={onSettings}>
           <Settings2 />
         </Button>
       </Tip>

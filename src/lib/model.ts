@@ -46,6 +46,7 @@ export type AppModel = {
   openList(id: number): void;
   openFolder(id: number): void;
   openLink(url: string): void;
+  openLicences(): void;
   chooseFolder(): void;
   change(settings: Partial<Settings>): void;
   answerClose(leave: boolean): void;

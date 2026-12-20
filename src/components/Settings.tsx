@@ -15,7 +15,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex h-screen flex-col">
       <header className="flex h-12 shrink-0 items-center px-3">
-        <Button variant="ghost" onClick={onBack}>
+        <Button autoFocus variant="ghost" onClick={onBack}>
           <ArrowLeft />
           {t("settings.back")}
         </Button>
@@ -96,9 +96,9 @@ function Speed() {
 
 function About() {
   const t = useText();
-  const { versions, openLink } = useModel();
-  const link = (text: string, url: string) => (
-    <Button variant="ghost" size="sm" className="text-primary hover:text-primary" onClick={() => openLink(url)}>
+  const { versions, openLink, openLicences } = useModel();
+  const link = (text: string, action: () => void) => (
+    <Button variant="ghost" size="sm" className="text-primary hover:text-primary" onClick={action}>
       {text}
       <ExternalLink />
     </Button>
@@ -110,9 +110,9 @@ function About() {
         <p className="text-sm tabular-nums">{t("settings.version", versions)}</p>
         <p className="max-w-prose text-sm text-pretty text-muted-foreground">{t("settings.aboutBody")}</p>
         <div className="-ml-2.5 flex flex-wrap gap-1 pt-1">
-          {link(t("settings.site"), APP)}
-          {link(t("settings.engine"), ENGINE)}
-          {link(t("settings.licences"), `${APP}/blob/main/THIRD_PARTY_NOTICES.md`)}
+          {link(t("settings.site"), () => openLink(APP))}
+          {link(t("settings.engine"), () => openLink(ENGINE))}
+          {link(t("settings.licences"), openLicences)}
         </div>
       </div>
     </Group>

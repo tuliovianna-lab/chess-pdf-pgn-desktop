@@ -14,7 +14,7 @@ use chess_pdf_pgn::Model;
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 fn main() -> Result<()> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().ok_or("no project folder")?;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2).ok_or("no project folder")?;
     let resources = root.join("src-tauri/resources");
     fs::create_dir_all(&resources)?;
 

@@ -23,4 +23,5 @@ export const alreadyConverted = (pdfs: string[], folder: string | null) =>
 export const canWrite = (folder: string) => invoke<boolean>("can_write", { folder });
 export const openFile = (path: string, show = false) => invoke<boolean>("open_file", { path, show });
 export const openLink = (url: string) => invoke("open_link", { url });
+export const openLicences = () => invoke("open_licences");
 export const getVersions = () => invoke<{ app: string; engine: string }>("versions");

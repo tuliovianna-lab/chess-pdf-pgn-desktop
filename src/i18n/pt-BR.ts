@@ -56,7 +56,7 @@ export const ptBR: Dict = {
     engine: "O leitor de livros não abriu",
     engineHint: "Instale o programa de novo. Se continuar, escolha o processador em Configurações.",
     unexpected: "Algo deu errado neste livro",
-    unexpectedHint: "Os outros livros continuam. Se acontecer de novo, avise-nos.",
+    unexpectedHint: "Os outros livros continuam. Se acontecer de novo, avise na página do aplicativo, em Configurações.",
   },
   actions: {
     convert: "Converter {n} livros",

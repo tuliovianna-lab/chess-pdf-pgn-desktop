@@ -89,6 +89,7 @@ export function FakeApp() {
       openPgn: pretend("opens the PGN in the chess program"),
       openList: pretend("opens the list as a file"),
       openFolder: pretend("shows the file in the Explorer"),
+      openLicences: pretend("opens the licences"),
       openLink: pretend("opens a page in the browser"),
       chooseFolder: () => change({ folder: "D:\\Xadrez\\PGN" }),
       answerClose: (leave) => edit(() => (leave ? { books: [], running: false, closing: false } : { closing: false })),

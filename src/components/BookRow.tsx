@@ -68,13 +68,21 @@ function Row({ book, twin, model, onEdit, onReview }: Props) {
           {working ? (
             <IconAction text={t("actions.skip")} icon={<SkipForward />} onClick={skip} />
           ) : (
-            <IconAction text={t("list.remove")} icon={<X />} onClick={() => remove(book.id)} />
+            <IconAction text={t("list.remove")} icon={<X />} onClick={() => leaveRow(book.id, remove)} />
           )}
         </div>
       </div>
       {working && <Progress status={book.status} />}
     </li>
   );
+}
+
+/** Keeps the keyboard in the list: without this, the focus would be lost with the row. */
+function leaveRow(id: number, remove: (id: number) => void) {
+  const row = document.querySelector(`[data-book="${id}"]`);
+  const next = row?.nextElementSibling ?? row?.previousElementSibling;
+  if (row?.contains(document.activeElement)) next?.querySelector<HTMLElement>("button:last-of-type")?.focus();
+  remove(id);
 }
 
 /** The line under the title: what happened, or the file when nothing did. */

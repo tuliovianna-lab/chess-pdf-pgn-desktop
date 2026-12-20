@@ -1,5 +1,5 @@
 [workspace]
-members = ["src-tauri", "tools"]
+members = ["src-tauri", "tools/licences", "tools/resources"]
 resolver = "3"
 
 [workspace.package]

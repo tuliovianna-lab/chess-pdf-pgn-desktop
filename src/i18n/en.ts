@@ -54,7 +54,7 @@ export const en = {
     engine: "The reader did not start",
     engineHint: "Install the app again. If it goes on, choose the processor in Settings.",
     unexpected: "Something went wrong in this book",
-    unexpectedHint: "The other books go on. If it happens again, please report it.",
+    unexpectedHint: "The other books go on. If it happens again, please tell us in the page of the app, in Settings.",
   },
   actions: {
     convert: "Convert {n} books",

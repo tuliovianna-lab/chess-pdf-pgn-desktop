@@ -23,7 +23,7 @@
     "copyright": "MIT licence",
     "category": "Utility",
     "shortDescription": "Chess books in PDF to PGN",
-    "resources": { "resources/chess-text.onnx": "chess-text.onnx", "resources/*.dll": "./" },
+    "resources": { "resources/chess-text.onnx": "chess-text.onnx", "resources/*.dll": "./", "../LICENSE": "LICENSE.txt", "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.txt" },
     "windows": {
       "nsis": { "languages": ["English", "PortugueseBR"], "installMode": "currentUser" }
     }
