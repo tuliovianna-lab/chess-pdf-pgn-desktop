@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Chess PDF to PGN",
+  "mainBinaryName": "chess-pdf-pgn-desktop",
+  "identifier": "io.github.tuliovianna-lab.chess-pdf-pgn-desktop",
+  "build": {
+    "beforeDevCommand": "npm run resources && npm run dev",
+    "devUrl": "http://localhost:1430",
+    "beforeBuildCommand": "npm run resources && npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "title": "Chess PDF to PGN", "width": 960, "height": 680, "minWidth": 640, "minHeight": 480 }],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "publisher": "chess-pdf-pgn contributors",
+    "copyright": "MIT licence",
+    "category": "Utility",
+    "shortDescription": "Chess books in PDF to PGN",
+    "resources": { "resources/chess-text.onnx": "chess-text.onnx", "resources/*.dll": "./" },
+    "windows": {
+      "nsis": { "languages": ["English", "PortugueseBR"], "installMode": "currentUser" }
+    }
+  }
+}

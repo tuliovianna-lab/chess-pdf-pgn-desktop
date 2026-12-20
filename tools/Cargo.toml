@@ -1,0 +1,15 @@
+[package]
+name = "resources"
+version = "0.0.0"
+description = "Puts together the files that go beside the program"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+chess-pdf-pgn = { version = "0.4", default-features = false, features = ["download"] }
+serde_json = "1"
+
+[lints]
+workspace = true

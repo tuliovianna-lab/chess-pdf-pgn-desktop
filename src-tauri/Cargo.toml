@@ -1,0 +1,21 @@
+[package]
+name = "chess-pdf-pgn-desktop"
+version = "0.0.0"
+description = "The window of chess-pdf-pgn: chess books in PDF to PGN"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# The engine. Without `download`, this app has no code of its own that uses the network: the model comes with it
+chess-pdf-pgn = { version = "0.4", default-features = false, features = ["pdf"] }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+
+[lints]
+workspace = true
