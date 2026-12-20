@@ -4,7 +4,7 @@ The window of [chess-pdf-pgn](https://github.com/tuliovianna-lab/chess-pdf-pgn),
 
 **This project is only the interface.** Reading the pages, checking the moves and writing the PGN is the work of the chess-pdf-pgn library, which comes from [crates.io](https://crates.io/crates/chess-pdf-pgn). A change that alters the PGN belongs there, and everybody who uses the library gets it.
 
-> Being built: for now there is one window that converts one book, to prove that the two parts work together.
+> Being built. The screens can be tried with invented books: `npm run dev`, and open `http://localhost:1430/prototype.html`. The app itself still opens the first window, which converts one book.
 
 ## Build it
 
@@ -30,7 +30,10 @@ chess-pdf-pgn = { path = "../chess-pdf-pgn" }
 
 | Path | What it is |
 |---|---|
-| `src/` | The window, in React |
+| `src/App.tsx`, `src/components/` | The window, in React |
+| `src/lib/model.ts` | All that the window shows and can ask for |
+| `src/i18n/` | The words, in English and Portuguese |
+| `src/prototype/` | The same window with invented books, to see every situation |
 | `src-tauri/src/engine.rs` | The only file that talks to the library |
 | `src-tauri/src/commands.rs` | What the window can ask for |
 | `src-tauri/tauri.conf.json` | The window and the installer |

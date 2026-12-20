@@ -1,31 +1,77 @@
-import { Channel, invoke } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
-import { useState } from "react";
+import { FilePlus2, FolderPlus, Settings2 } from "lucide-react";
+import { type ReactNode, useState } from "react";
+import { BookList } from "@/components/BookList";
+import { CloseDialog } from "@/components/CloseDialog";
+import { EmptyState } from "@/components/EmptyState";
+import { Footer } from "@/components/Footer";
+import { Notices } from "@/components/Notices";
+import { Settings } from "@/components/Settings";
+import { Tip } from "@/components/Tip";
+import { Button } from "@/components/ui/button";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { TextProvider, useText } from "@/i18n";
+import { useModel } from "@/lib/model";
+import { useTheme } from "@/lib/theme";
 
-type Progress = { done: number; total: number };
-type Converted = { pgn: string; games: number; moves: number; notes: number; noGraphics: string | null };
-
-/** The smallest window that proves the app and the engine work together. The real one comes in phase 1. */
-export default function App() {
-  const [status, setStatus] = useState("");
-
-  async function convert() {
-    const pdf = await open({ filters: [{ name: "PDF", extensions: ["pdf"] }] });
-    if (!pdf) return;
-    const progress = new Channel<Progress>(({ done, total }) => setStatus(`${done} / ${total}`));
-    try {
-      const result = await invoke<Converted>("convert_book", { pdf, progress });
-      setStatus(`${result.games} games, ${result.moves} moves, ${result.notes} to check: ${result.pgn}`);
-    } catch (error) {
-      setStatus(String(error));
-    }
-  }
-
+/** `dropping` is true while files are held over the window. */
+export default function App({ dropping = false }: { dropping?: boolean }) {
+  const { settings } = useModel();
+  useTheme(settings.theme);
   return (
-    <main style={{ fontFamily: "system-ui", padding: 32 }}>
-      <h1>Chess PDF to PGN</h1>
-      <button type="button" onClick={convert}>Choose a PDF</button>
-      <p role="status">{status}</p>
-    </main>
+    <TextProvider lang={settings.lang}>
+      <TooltipProvider delayDuration={400}>
+        <Window dropping={dropping} />
+        <CloseDialog />
+      </TooltipProvider>
+    </TextProvider>
+  );
+}
+
+function Window({ dropping }: { dropping: boolean }) {
+  const { books } = useModel();
+  const [inSettings, setInSettings] = useState(false);
+  if (inSettings) return <Settings onBack={() => setInSettings(false)} />;
+  const empty = books.length === 0;
+  return (
+    <div className="relative flex h-screen flex-col">
+      <Toolbar empty={empty} onSettings={() => setInSettings(true)} />
+      <Notices />
+      {empty ? <EmptyState /> : <BookList />}
+      {!empty && <Footer />}
+      {dropping && <DropHere />}
+    </div>
+  );
+}
+
+function Toolbar({ empty, onSettings }: { empty: boolean; onSettings: () => void }) {
+  const t = useText();
+  const { addFiles, addFolder } = useModel();
+  const add = (icon: ReactNode, text: string, action: () => void) => (
+    <Button variant="ghost" onClick={action}>
+      {icon}
+      {text}
+    </Button>
+  );
+  return (
+    <header className="flex h-12 shrink-0 items-center gap-1 px-3">
+      {!empty && add(<FilePlus2 />, t("add.files"), addFiles)}
+      {!empty && add(<FolderPlus />, t("add.folder"), addFolder)}
+      <Tip text={t("settings.open")}>
+        <Button variant="ghost" size="icon" className="ml-auto" aria-label={t("settings.open")} onClick={onSettings}>
+          <Settings2 />
+        </Button>
+      </Tip>
+    </header>
+  );
+}
+
+function DropHere() {
+  const t = useText();
+  return (
+    <div className="absolute inset-0 z-40 bg-background/90 p-4">
+      <div className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-primary bg-accent">
+        <p className="text-xl font-medium text-primary">{t("add.drop")}</p>
+      </div>
+    </div>
   );
 }

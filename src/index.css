@@ -1,0 +1,126 @@
+/*
+ * Colours of the app: the green and buff of a tournament board on quiet greys. Green is also "go" and "done";
+ * amber asks for attention and red is only for what failed. Both always come with an icon and words.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  /* a printed page, and a file */
+  --font-print: "Cambria", "Georgia", "Segoe UI Symbol", serif;
+  --font-file: "Cascadia Mono", "Consolas", monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-attention: var(--attention);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+}
+
+:root {
+  --background: #f2f4f1;
+  --foreground: #17201b;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --primary: #1f6b4a;
+  --primary-foreground: #ffffff;
+  --muted: #e8ece7;
+  --muted-foreground: #56625b;
+  --accent: #e2ede6;
+  --destructive: #b3261e;
+  --attention: #8a5300;
+  --border: #d9dfd9;
+  --input: #c6cec7;
+  --ring: #4f9a77;
+  --square-dark: #c6d3ca;
+  --square-light: #dce5de;
+  --square-dark-on: #2b7a56;
+  --square-light-on: #4c9a75;
+  --paper: #faf8f0;
+}
+
+.dark {
+  --background: #121513;
+  --foreground: #e9eeea;
+  --card: #1b201d;
+  --popover: #222825;
+  --primary: #6cc298;
+  --primary-foreground: #0c1a13;
+  --muted: #262d29;
+  --muted-foreground: #a0aca4;
+  --accent: #22372c;
+  --destructive: #f08a80;
+  --attention: #e9b04e;
+  --border: #2e3631;
+  --input: #414b45;
+  --ring: #4f9a77;
+  --square-dark: #2d3a33;
+  --square-light: #3a4a41;
+  --square-dark-on: #3f9069;
+  --square-light-on: #6cc298;
+  --paper: #24261f;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/* Progress as a rank of the board: the squares fill as the pages are read. */
+.rank,
+.rank-on {
+  background-image: repeating-linear-gradient(90deg, var(--a) 0 var(--square), var(--b) var(--square) calc(2 * var(--square)));
+}
+.rank {
+  --square: 14px;
+  --a: var(--square-dark);
+  --b: var(--square-light);
+}
+.rank-on {
+  --a: var(--square-dark-on);
+  --b: var(--square-light-on);
+  transition: width 300ms ease-out;
+}
+
+/* Before the first page is ready nothing is known yet: some squares walk along the rank. */
+@keyframes walk {
+  from { transform: translateX(-56px); }
+  to { transform: translateX(var(--way)); }
+}
+.rank-walk {
+  --way: 100cqw;
+  width: 56px;
+  animation: walk 2.4s steps(40) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank-on { transition: none; }
+  .rank-walk { animation: none; }
+}
