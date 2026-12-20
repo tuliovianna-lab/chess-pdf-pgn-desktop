@@ -30,7 +30,7 @@ export const ptBR: Dict = {
     moves: "{n} lances",
     moves_one: "{n} lance",
     empty: "Nenhuma partida encontrada",
-    emptyHint: "Nenhum arquivo foi gravado. É um livro de xadrez?",
+    emptyHint: "Nenhum arquivo foi gravado. Acontece com livros de exercícios, com páginas danificadas e com o que não é xadrez.",
     stopped: "Interrompido",
     stoppedHint: "Nada foi gravado deste livro.",
   },

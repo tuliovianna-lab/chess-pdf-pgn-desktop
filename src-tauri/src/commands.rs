@@ -3,7 +3,7 @@
 use std::{
     ops::ControlFlow,
     path::{Path, PathBuf},
-    sync::atomic::{AtomicU32, Ordering},
+    sync::atomic::{AtomicU64, Ordering},
 };
 
 use serde::{Deserialize, Serialize};
@@ -16,13 +16,24 @@ use crate::{
     outcome::{Failure, Outcome, Problem, Progress},
 };
 
-/// The last conversion that the person stopped. The window numbers them, so a late request cannot stop the next one.
+/// The last conversion that the person stopped. The window numbers them in order, so this one and all before it are over:
+/// several may be waiting for the engine, when the person stops and starts again quickly.
 #[derive(Default)]
-pub struct Stopped(AtomicU32);
+pub struct Stopped(AtomicU64);
+
+impl Stopped {
+    fn stop(&self, run: u64) {
+        self.0.fetch_max(run, Ordering::Relaxed);
+    }
+
+    fn includes(&self, run: u64) -> bool {
+        run <= self.0.load(Ordering::Relaxed)
+    }
+}
 
 #[derive(Deserialize)]
 pub struct Request {
-    run: u32,
+    run: u64,
     pdf: PathBuf,
     title: String,
     author: String,
@@ -42,7 +53,7 @@ pub async fn convert_book(app: AppHandle, request: Request, progress: Channel<Pr
 
 fn convert(app: &AppHandle, request: &Request, progress: &Channel<Progress>) -> Result<Outcome, Failure> {
     let Request { run, pdf, title, author, folder, list, portuguese, processor } = request;
-    let stopped = || app.state::<Stopped>().0.load(Ordering::Relaxed) == *run;
+    let stopped = || app.state::<Stopped>().includes(*run);
     let folder = files::destination(pdf, folder.as_deref());
     // a PDF that went away also takes its folder: that is what there is to say
     std::fs::metadata(pdf).map_err(|e| files::not_read(&e))?;
@@ -73,8 +84,8 @@ fn convert(app: &AppHandle, request: &Request, progress: &Channel<Progress>) -> 
 }
 
 #[tauri::command]
-pub fn stop_book(run: u32, stopped: State<'_, Stopped>) {
-    stopped.0.store(run, Ordering::Relaxed);
+pub fn stop_book(run: u64, stopped: State<'_, Stopped>) {
+    stopped.stop(run);
 }
 
 #[tauri::command]
@@ -120,4 +131,18 @@ pub struct Versions {
 #[tauri::command]
 pub fn versions(app: AppHandle) -> Versions {
     Versions { app: app.package_info().version.to_string(), engine: engine::VERSION }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stopping_twice_does_not_forget_the_first() {
+        let stopped = Stopped::default();
+        assert!(!stopped.includes(1));
+        stopped.stop(2);
+        stopped.stop(1);
+        assert!(stopped.includes(1) && stopped.includes(2) && !stopped.includes(3));
+    }
 }

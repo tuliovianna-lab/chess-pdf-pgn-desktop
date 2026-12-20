@@ -12,14 +12,14 @@ import {
   SkipForward,
   X,
 } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import { type ComponentType, memo, type ReactNode } from "react";
 import { Rank } from "@/components/Rank";
 import { Tip } from "@/components/Tip";
 import { Button } from "@/components/ui/button";
 import { useText } from "@/i18n";
 import { type Book, fileName, isWorking, type Status } from "@/lib/books";
 import { timeLeft } from "@/lib/format";
-import { useModel } from "@/lib/model";
+import type { AppModel } from "@/lib/model";
 
 const icons: Record<Status["kind"], [ComponentType<{ className?: string }>, string]> = {
   waiting: [Clock3, "text-muted-foreground"],
@@ -32,11 +32,24 @@ const icons: Record<Status["kind"], [ComponentType<{ className?: string }>, stri
   failed: [CircleX, "text-destructive"],
 };
 
-type Props = { book: Book; onEdit: () => void; onReview: () => void };
+/** `twin`: there is another book with the same file name, so this one is told apart by its folder. */
+type Props = {
+  book: Book;
+  twin: boolean;
+  model: AppModel;
+  onEdit: (id: number) => void;
+  onReview: (id: number) => void;
+};
 
-export function BookRow({ book, onEdit, onReview }: Props) {
+/**
+ * Drawn again only when its own book changes: while one book is read, a list of hundreds stands still. What the buttons
+ * do never changes, so an older `model` is as good as the new one.
+ */
+export const BookRow = memo(Row, (old, now) => old.book === now.book && old.twin === now.twin && old.model.running === now.model.running);
+
+function Row({ book, twin, model, onEdit, onReview }: Props) {
   const t = useText();
-  const { skip, remove } = useModel();
+  const { skip, remove } = model;
   const [Icon, tone] = icons[book.status.kind];
   const working = isWorking(book);
   return (
@@ -44,14 +57,14 @@ export function BookRow({ book, onEdit, onReview }: Props) {
       <div className="flex items-start gap-3">
         <Icon className={cn("mt-0.5 size-5 shrink-0", tone)} aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium" title={book.title}>
+          <p className="truncate font-medium" title={`${book.title}\n${book.path}`}>
             {book.title}
             {book.author && <span className="font-normal text-muted-foreground"> {t("list.by", { author: book.author })}</span>}
           </p>
-          <Details book={book} />
+          <Details book={book} twin={twin} model={model} />
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Actions book={book} onEdit={onEdit} onReview={onReview} />
+          <Actions book={book} model={model} onEdit={onEdit} onReview={onReview} />
           {working ? (
             <IconAction text={t("actions.skip")} icon={<SkipForward />} onClick={skip} />
           ) : (
@@ -65,9 +78,8 @@ export function BookRow({ book, onEdit, onReview }: Props) {
 }
 
 /** The line under the title: what happened, or the file when nothing did. */
-function Details({ book: { status, path } }: { book: Book }) {
+function Details({ book: { status, path }, twin, model }: Pick<Props, "book" | "twin" | "model">) {
   const t = useText();
-  const { running } = useModel();
   const line = (what: string, more: string, tone = "text-foreground") => (
     <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
       <span className={tone}>{what}.</span> {more}
@@ -77,7 +89,7 @@ function Details({ book: { status, path } }: { book: Book }) {
     case "waiting":
       return (
         <p className="mt-0.5 truncate text-sm text-muted-foreground" title={path}>
-          {running ? t("status.queued") : fileName(path)}
+          {model.running ? t("status.queued") : twin ? path : fileName(path)}
         </p>
       );
     case "exists":
@@ -115,13 +127,13 @@ function Progress({ status }: { status: Status }) {
   );
 }
 
-function Actions({ book: { id, status }, onEdit, onReview }: Props) {
+function Actions({ book: { id, status }, model, onEdit, onReview }: Omit<Props, "twin">) {
   const t = useText();
-  const { again, openPgn, openFolder } = useModel();
+  const { again, openPgn, openFolder } = model;
   const folder = <IconAction text={t("actions.openFolder")} icon={<FolderOpen />} onClick={() => openFolder(id)} />;
   switch (status.kind) {
     case "waiting":
-      return <IconAction text={t("list.edit")} icon={<Pencil />} onClick={onEdit} />;
+      return <IconAction text={t("list.edit")} icon={<Pencil />} onClick={() => onEdit(id)} />;
     case "exists":
       return (
         <>
@@ -144,7 +156,7 @@ function Actions({ book: { id, status }, onEdit, onReview }: Props) {
       return (
         <>
           {status.notes.length > 0 ? (
-            <Button variant="ghost" size="sm" className="text-attention hover:text-attention" onClick={onReview}>
+            <Button variant="ghost" size="sm" className="text-attention hover:text-attention" onClick={() => onReview(id)}>
               <ClipboardCheck />
               {t("actions.check", { n: status.notes.length })}
             </Button>

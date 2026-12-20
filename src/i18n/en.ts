@@ -28,7 +28,7 @@ export const en = {
     moves: "{n} moves",
     moves_one: "{n} move",
     empty: "No games found",
-    emptyHint: "No file was written. Is it a chess book?",
+    emptyHint: "No file was written. It happens with books of exercises, with damaged pages, and with what is not chess.",
     stopped: "Stopped",
     stoppedHint: "Nothing was written for this book.",
   },

@@ -13,8 +13,11 @@ const listeners = new Set<() => void>();
 let nextId = 1;
 /** Each time that "Convert" is pressed. A round goes on while it is the last one. */
 let round = 0;
-/** Each book that is converted, so that "stop" stops that one and not the next. */
-let run = 0;
+/**
+ * Each book that is converted, so that "stop" stops that one and not the next. They only grow, even if the window is
+ * loaded again while the Rust side goes on: that is why they start from the clock.
+ */
+let run = Date.now();
 /** Leaves the book being converted at once, without waiting for the page that is being read. */
 let leave: (() => void) | null = null;
 /** PDFs in the subfolders of what was added last. */
@@ -237,6 +240,8 @@ export function subscribe(listener: () => void) {
 
 /** When the window opens. Answers how to undo it. */
 export function connect(onDropping: (dropping: boolean) => void): () => void {
+  // what a window loaded again left behind
+  if (!model.running) rust.stopBook(run);
   rust.getVersions().then((versions) => set({ versions }));
   const listening = [
     getCurrentWebview().onDragDropEvent(({ payload }) => {

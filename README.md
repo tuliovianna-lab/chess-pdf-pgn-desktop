@@ -11,7 +11,9 @@ The window of [chess-pdf-pgn](https://github.com/tuliovianna-lab/chess-pdf-pgn),
 1. Drop PDFs or a folder on the window, or choose them with the buttons.
 2. Correct the title and the author with the pencil, if you want. They go into the PGN.
 3. Choose where the PGN goes: beside each PDF, or in a folder of yours.
-4. Press **Convert**. You can stop, or skip a book.
+4. Press **Convert**. You can stop, skip a book, or add more while it works.
+
+A book that does not work, because it has a password or is damaged, says why, and the next one goes on. Books of exercises, with a diagram and its solution, may come out with few games or none: the engine puts together games and variations.
 
 Each book that is ready tells how many places there are to check, page by page. No printed book comes out perfect. The same list is saved beside the PGN, in a file that ends in `.review.md`; it can be turned off in the settings.
 
