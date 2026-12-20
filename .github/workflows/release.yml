@@ -1,0 +1,57 @@
+# Builds the installer, and installs, opens and removes the app to see that it works. With a version tag (vX.Y.Z), it
+# also writes a draft of the release, which is only public after someone looks at it and publishes it. Started by hand,
+# it only builds.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Installer for Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag matches the version of the app
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          grep -qx "version = \"${GITHUB_REF_NAME#v}\"" src-tauri/Cargo.toml
+          test "$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME#v}"
+      - run: npm ci
+      - run: npm run tauri build
+      # without spaces in the name, which GitHub would change
+      - shell: bash
+        run: cp target/release/bundle/nsis/*-setup.exe chess-pdf-to-pgn-setup.exe
+      - name: The app installs, opens and is removed
+        shell: pwsh
+        run: ./.github/workflows/try-installer.ps1 chess-pdf-to-pgn-setup.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64
+          path: chess-pdf-to-pgn-setup.exe
+          if-no-files-found: error
+
+  draft:
+    name: Draft of the release
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh run download "$GITHUB_RUN_ID" --dir files
+      - run: gh release create "$GITHUB_REF_NAME" files/*/* --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

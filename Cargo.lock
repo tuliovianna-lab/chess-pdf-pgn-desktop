@@ -402,7 +402,7 @@ dependencies = [
 
 [[package]]
 name = "chess-pdf-pgn-desktop"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "chess-pdf-pgn",
  "serde",

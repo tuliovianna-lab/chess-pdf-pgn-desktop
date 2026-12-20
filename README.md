@@ -79,6 +79,7 @@ chess-pdf-pgn = { path = "../chess-pdf-pgn" }
 | `tools/resources/` | Puts together the files that go beside the program |
 | `tools/licences/` | Checks the licences and writes `THIRD_PARTY_NOTICES.md` |
 | `assets/icon.svg` | The drawing of the icon |
+| `.github/workflows/` | What GitHub checks at every change, and the build of the installer |
 | `docs/images/` | The images of this page, with invented books |
 
 ## Licence

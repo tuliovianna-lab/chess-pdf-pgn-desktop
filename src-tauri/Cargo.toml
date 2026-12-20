@@ -1,6 +1,6 @@
 [package]
 name = "chess-pdf-pgn-desktop"
-version = "0.0.0"
+version = "0.1.0"
 description = "The window of chess-pdf-pgn: chess books in PDF to PGN"
 edition.workspace = true
 rust-version.workspace = true

@@ -1,0 +1,36 @@
+# Checks every change. Only Windows, the system that the app is for.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Window and engine
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all --check
+      - run: npm ci
+      # the Rust side takes the finished window and the files that go beside the program
+      - run: npm run build
+      - run: npm run licences -- -- --check
+      - run: npm run resources
+      - run: cargo clippy --locked --release --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --release --workspace
