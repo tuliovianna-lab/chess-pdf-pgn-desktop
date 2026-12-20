@@ -22,8 +22,8 @@ export function ReviewDialog({ book, onClose }: { book: Book | undefined; onClos
               <h3 className="text-muted-foreground tabular-nums">{t("review.page", { n: page })}</h3>
               <ul className="min-w-0 space-y-2">
                 {group.map((note) => (
-                  <li key={note.topic + note.text}>
-                    <p>{note.topic}</p>
+                  <li key={note.topic.en + note.text}>
+                    <p>{note.topic[settings.lang]}</p>
                     <p className="font-file text-[13px] break-words text-muted-foreground">{note.text}</p>
                   </li>
                 ))}
@@ -32,7 +32,7 @@ export function ReviewDialog({ book, onClose }: { book: Book | undefined; onClos
           ))}
         </div>
         <DialogFooter>
-          {settings.saveList && book && (
+          {book?.status.kind === "done" && book.status.list && (
             <Button variant="outline" onClick={() => openList(book.id)}>
               <FileText />
               {t("review.open")}

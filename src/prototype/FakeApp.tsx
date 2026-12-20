@@ -1,8 +1,8 @@
-import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type DragEvent, useCallback, useEffect, useMemo, useState } from "react";
 import App from "@/App";
 import { type Book, isWaiting, isWorking, type Status } from "@/lib/books";
-import { type AppModel, type Lang, ModelContext, type Notice, type Settings } from "@/lib/model";
-import { book, done, five, notes, type Scene, type SceneName, scene } from "./scenes";
+import { type AppModel, ModelContext, type Notice, type Settings } from "@/lib/model";
+import { book, done, five, type Scene, type SceneName, scene } from "./scenes";
 
 /** What the bench asks from the window inside the frame. */
 export type Remote = { show(name: SceneName): void; change(settings: Partial<Settings>): void };
@@ -17,8 +17,6 @@ const first: Settings = { lang: "pt-BR", theme: "light", folder: null, subfolder
 
 const without = (scene: Scene, kind: Notice["kind"]) => (scene.notices ?? []).filter((n) => n.kind !== kind);
 const stopped = (b: Book): Book => (isWorking(b) ? { ...b, status: { kind: "stopped" } } : b);
-const inLanguage = (b: Book, lang: Lang): Book =>
-  b.status.kind === "done" ? { ...b, status: { ...b.status, notes: notes(lang, b.status.notes.length) } } : b;
 
 /** The app with an engine that only pretends. Every button does something, so that the flow can be tried. */
 export function FakeApp() {
@@ -27,16 +25,11 @@ export function FakeApp() {
   // a scene stands still until someone presses a button that makes time pass
   const [moving, setMoving] = useState(false);
   const [dropping, setDropping] = useState(false);
-  const lang = useRef(settings.lang);
-  lang.current = settings.lang;
 
   const edit = useCallback((part: (scene: Scene) => Partial<Scene>) => setNow((s) => ({ ...s, ...part(s) })), []);
   const change = useCallback(
     (part: Partial<Settings>) => {
       setSettings((s) => ({ ...s, ...part }));
-      const chosen = part.lang;
-      // the notes come from the engine in the language of the window
-      if (chosen) edit((s) => ({ books: s.books.map((b) => inLanguage(b, chosen)) }));
       if ("folder" in part) edit((s) => ({ notices: without(s, "folder_refused") }));
     },
     [edit],
@@ -46,7 +39,7 @@ export function FakeApp() {
     window.prototype = {
       change,
       show(name) {
-        const next = scene(name, lang.current);
+        const next = scene(name);
         setMoving(false);
         setNow(next);
         setDropping(next.dropping ?? false);
@@ -56,7 +49,7 @@ export function FakeApp() {
     window.parent.postMessage("ready", location.origin);
   }, [change]);
 
-  useClock(now, moving, lang, edit);
+  useClock(now, moving, edit);
 
   const model = useMemo<AppModel>(() => {
     const one = (id: number, part: Partial<Book>) => edit((s) => ({ books: s.books.map((b) => (b.id === id ? { ...b, ...part } : b)) }));
@@ -122,26 +115,26 @@ export function FakeApp() {
 }
 
 /** Makes the books advance while something is being converted. */
-function useClock(now: Scene, moving: boolean, lang: { current: Lang }, edit: (part: (scene: Scene) => Partial<Scene>) => void) {
+function useClock(now: Scene, moving: boolean, edit: (part: (scene: Scene) => Partial<Scene>) => void) {
   useEffect(() => {
     if (!now.running || !moving) return;
     const current = now.books.find(isWorking) ?? now.books.find(isWaiting);
     const timer = setTimeout(
       () => {
         if (!current) return edit(() => ({ running: false }));
-        const status = forward(current.status, lang.current);
+        const status = forward(current.status);
         edit((s) => ({ books: s.books.map((b) => (b.id === current.id ? { ...b, status } : b)) }));
       },
       current?.status.kind === "opening" ? 1500 : 350,
     );
     return () => clearTimeout(timer);
-  }, [now, moving, lang, edit]);
+  }, [now, moving, edit]);
 }
 
-function forward(status: Status, lang: Lang): Status {
+function forward(status: Status): Status {
   if (status.kind === "waiting") return { kind: "opening" };
   if (status.kind !== "reading") return { kind: "reading", done: 0, total: PAGES, secondsLeft: null };
-  if (status.done === status.total) return done(lang, 42, 2975, 6);
+  if (status.done === status.total) return done(42, 2975, 6);
   const ready = Math.min(status.done + 16, status.total);
   return { ...status, done: ready, secondsLeft: Math.round((status.total - ready) / 1.5) };
 }

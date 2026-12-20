@@ -20,7 +20,8 @@ export type Notice =
   | { kind: "no_pdf" }
   | { kind: "subfolders"; count: number }
   | { kind: "no_graphics" }
-  | { kind: "folder_refused"; folder: string };
+  | { kind: "folder_refused"; folder: string }
+  | { kind: "file_gone" };
 
 /** Everything the window shows and can ask for. The app and the prototype each have their own. */
 export type AppModel = {

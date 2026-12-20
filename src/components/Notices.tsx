@@ -29,6 +29,8 @@ function NoticeBar({ notice }: { notice: Notice }) {
   switch (notice.kind) {
     case "no_pdf":
       return <Bar action={close}>{t("notice.noPdf")}</Bar>;
+    case "file_gone":
+      return <Bar action={close}>{t("notice.fileGone")}</Bar>;
     case "no_graphics":
       return <Bar action={close}>{t("notice.noGraphics")}</Bar>;
     case "folder_refused":

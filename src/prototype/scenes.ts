@@ -19,7 +19,7 @@ export type Scene = { books: Book[]; running?: boolean; notices?: Notice[]; fold
 let next = 1;
 
 export function book(title: string, author: string, status: Status = { kind: "waiting" }, file = `${title}.pdf`): Book {
-  return { id: next++, file, folder: "D:\\Livros\\Xadrez", title, author, status };
+  return { id: next++, path: `D:\\Livros\\Xadrez\\${file}`, title, author, status };
 }
 
 const topics: Record<Lang, string[]> = {
@@ -36,18 +36,19 @@ const samples: [page: number, topic: number, text: string][] = [
   [140, 0, "40.a5 b5"],
 ];
 
-export const notes = (lang: Lang, count: number): Note[] =>
+const notes = (count: number): Note[] =>
   Array.from({ length: count }, (_, i) => {
     const [page, topic, text] = samples[i % samples.length];
-    return { page: page + 150 * Math.floor(i / samples.length), topic: topics[lang][topic], text };
+    return { page: page + 150 * Math.floor(i / samples.length), topic: { en: topics.en[topic], "pt-BR": topics["pt-BR"][topic] }, text };
   });
 
-export const done = (lang: Lang, games: number, moves: number, check: number): Status => ({
+export const done = (games: number, moves: number, check: number): Status => ({
   kind: "done",
   games,
   moves,
-  notes: notes(lang, check),
+  notes: notes(check),
   pgn: "book.pgn",
+  list: "book.review.md",
 });
 
 export const five = () => [
@@ -58,11 +59,11 @@ export const five = () => [
   book("A Queen's Gambit Notebook", "Rosalind Teague"),
 ];
 
-export function scene(name: SceneName, lang: Lang): Scene {
+export function scene(name: SceneName): Scene {
   const books = five();
   const put = (...all: (Status | undefined)[]) => books.map((b, i) => ({ ...b, status: all[i] ?? b.status }));
   const reading = (ready: number, total: number, secondsLeft: number): Status => ({ kind: "reading", done: ready, total, secondsLeft });
-  const first = done(lang, 64, 4218, 12);
+  const first = done(64, 4218, 12);
   switch (name) {
     case "empty":
       return { books: [] };
@@ -79,7 +80,7 @@ export function scene(name: SceneName, lang: Lang): Scene {
     case "slow":
       return { books: put(reading(31, 312, 1124)), running: true, notices: [{ kind: "no_graphics" }] };
     case "done":
-      return { books: put(first, done(lang, 38, 2410, 0), done(lang, 112, 8904, 31), done(lang, 1, 87, 1), done(lang, 27, 1966, 5)) };
+      return { books: put(first, done(38, 2410, 0), done(112, 8904, 31), done(1, 87, 1), done(27, 1966, 5)) };
     case "problems": {
       const all = put(first, { kind: "failed", problem: "password" }, { kind: "failed", problem: "damaged" }, { kind: "empty" }, { kind: "stopped" });
       return { books: [...all, book("Knights Before Breakfast", "", { kind: "failed", problem: "missing" })] };

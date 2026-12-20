@@ -5,12 +5,25 @@
 
 mod commands;
 mod engine;
+mod explorer;
+mod files;
+mod outcome;
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(engine::Engine::default())
-        .invoke_handler(tauri::generate_handler![commands::convert_book])
+        .manage(commands::Stopped::default())
+        .invoke_handler(tauri::generate_handler![
+            commands::convert_book,
+            commands::stop_book,
+            commands::find_books,
+            commands::already_converted,
+            commands::can_write,
+            commands::open_file,
+            commands::open_link,
+            commands::versions,
+        ])
         .run(tauri::generate_context!())
         .expect("the window cannot be opened");
 }

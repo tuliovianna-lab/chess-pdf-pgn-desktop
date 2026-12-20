@@ -17,7 +17,7 @@ import { Rank } from "@/components/Rank";
 import { Tip } from "@/components/Tip";
 import { Button } from "@/components/ui/button";
 import { useText } from "@/i18n";
-import { type Book, isWorking, type Status } from "@/lib/books";
+import { type Book, fileName, isWorking, type Status } from "@/lib/books";
 import { timeLeft } from "@/lib/format";
 import { useModel } from "@/lib/model";
 
@@ -65,7 +65,7 @@ export function BookRow({ book, onEdit, onReview }: Props) {
 }
 
 /** The line under the title: what happened, or the file when nothing did. */
-function Details({ book: { status, file, folder } }: { book: Book }) {
+function Details({ book: { status, path } }: { book: Book }) {
   const t = useText();
   const { running } = useModel();
   const line = (what: string, more: string, tone = "text-foreground") => (
@@ -76,8 +76,8 @@ function Details({ book: { status, file, folder } }: { book: Book }) {
   switch (status.kind) {
     case "waiting":
       return (
-        <p className="mt-0.5 truncate text-sm text-muted-foreground" title={`${folder}\\${file}`}>
-          {running ? t("status.queued") : file}
+        <p className="mt-0.5 truncate text-sm text-muted-foreground" title={path}>
+          {running ? t("status.queued") : fileName(path)}
         </p>
       );
     case "exists":
@@ -87,7 +87,7 @@ function Details({ book: { status, file, folder } }: { book: Book }) {
     case "stopped":
       return line(t("status.stopped"), t("status.stoppedHint"));
     case "failed":
-      return line(t(`problem.${status.problem}`), t(`problem.${status.problem}Hint`), "text-destructive");
+      return line(t(`problem.${status.problem}`), [t(`problem.${status.problem}Hint`), status.detail && `(${status.detail})`].filter(Boolean).join(" "), "text-destructive");
     case "done":
       return (
         <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
@@ -110,7 +110,7 @@ function Progress({ status }: { status: Status }) {
         <span>{text}</span>
         {left !== null && <span>{timeLeft(t, left)}</span>}
       </p>
-      <Rank value={reading ? reading.done / reading.total : null} label={text} />
+      <Rank value={reading ? reading.done / (reading.total || 1) : null} label={text} />
     </div>
   );
 }

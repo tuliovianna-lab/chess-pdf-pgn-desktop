@@ -1,5 +1,5 @@
 import { FilePlus2, FolderPlus, Settings2 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { BookList } from "@/components/BookList";
 import { CloseDialog } from "@/components/CloseDialog";
 import { EmptyState } from "@/components/EmptyState";
@@ -17,6 +17,9 @@ import { useTheme } from "@/lib/theme";
 export default function App({ dropping = false }: { dropping?: boolean }) {
   const { settings } = useModel();
   useTheme(settings.theme);
+  useEffect(() => {
+    document.documentElement.lang = settings.lang;
+  }, [settings.lang]);
   return (
     <TextProvider lang={settings.lang}>
       <TooltipProvider delayDuration={400}>

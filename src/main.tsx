@@ -1,9 +1,23 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import Proof from "./Proof";
+import App from "@/App";
+import "@/index.css";
+import { connect, getModel, subscribe } from "@/lib/app";
+import { ModelContext } from "@/lib/model";
+
+function Main() {
+  const model = useSyncExternalStore(subscribe, getModel);
+  const [dropping, setDropping] = useState(false);
+  useEffect(() => connect(setDropping), []);
+  return (
+    <ModelContext value={model}>
+      <App dropping={dropping} />
+    </ModelContext>
+  );
+}
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
-    <Proof />
+    <Main />
   </StrictMode>,
 );
