@@ -8,7 +8,11 @@ The window of [chess-pdf-pgn](https://github.com/tuliovianna-lab/chess-pdf-pgn),
 
 **This project is only the interface.** Reading the pages, checking the moves and writing the PGN is the work of the chess-pdf-pgn library, which comes from [crates.io](https://crates.io/crates/chess-pdf-pgn). A change that alters the PGN belongs there, and everybody who uses the library gets it.
 
-> Being built. It already converts books, one after another, but there is no installer to download yet.
+## Install
+
+Download `chess-pdf-to-pgn-setup.exe` from the [latest release](https://github.com/tuliovianna-lab/chess-pdf-pgn-desktop/releases/latest) and open it. It installs for your user only, without asking for the password of an administrator, and brings everything it needs: nothing is downloaded when it runs. To remove it, use Settings > Apps in Windows.
+
+The installer is not signed, so Windows may show "Windows protected your PC" the first time. Click **More info** and then **Run anyway**.
 
 ## Use it
 

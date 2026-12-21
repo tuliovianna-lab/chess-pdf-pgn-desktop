@@ -2,6 +2,12 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-21
+
+### Changed
+
+- How to install, in the README.
+
 ## [0.1.2] - 2026-12-20
 
 ### Changed

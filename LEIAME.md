@@ -8,7 +8,11 @@ A janela do [chess-pdf-pgn](https://github.com/tuliovianna-lab/chess-pdf-pgn), q
 
 **Este projeto é só a interface.** Ler as páginas, conferir os lances e escrever o PGN é trabalho da biblioteca chess-pdf-pgn, que vem do [crates.io](https://crates.io/crates/chess-pdf-pgn) (o repositório público de bibliotecas em Rust). Uma mudança que altere o PGN deve ser feita lá, e todos os que usam a biblioteca a recebem.
 
-> Em construção. Já converte livros, um depois do outro, mas ainda não há instalador para baixar.
+## Instalar
+
+Baixe o `chess-pdf-to-pgn-setup.exe` na [última versão](https://github.com/tuliovianna-lab/chess-pdf-pgn-desktop/releases/latest) e abra. Ele instala só para o seu usuário, sem pedir a senha de administrador, e já traz tudo o que precisa: nada é baixado durante o uso. Para remover, use Configurações > Aplicativos do Windows.
+
+O instalador não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador" na primeira vez. Clique em **Mais informações** e depois em **Executar assim mesmo**.
 
 ## Usar
 
