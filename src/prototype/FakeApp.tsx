@@ -61,7 +61,7 @@ export function FakeApp() {
       notices: now.notices ?? [],
       closing: now.closing ?? false,
       settings,
-      versions: { app: "0.1.1", engine: "0.4.1" },
+      versions: { app: "0.1.2", engine: "0.4.2" },
       change,
       addFiles: () => add(five().slice(0, 3)),
       addFolder: () => {
